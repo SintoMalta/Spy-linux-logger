@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getProblemMatrix } from "@/server/market/problem-matrix";
 import { Badge } from "@/components/ui/badge";
 import { InterviewForm } from "@/components/interview-form";
+import { interviewStatusLabel } from "@/server/programme/interview-status";
 
 export default async function InterviewsPage() {
   const user = await getCurrentUser();
@@ -70,8 +71,11 @@ export default async function InterviewsPage() {
             key={iv.id}
             className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 p-4 text-sm"
           >
-            <div className="font-medium">
-              {iv.organisation?.name ?? "Company"} · {iv.person?.name ?? "Person"}
+            <div className="flex flex-wrap items-center gap-2 font-medium">
+              <span>
+                {iv.organisation?.name ?? "Company"} · {iv.person?.name ?? "Person"}
+              </span>
+              <Badge>{interviewStatusLabel(iv.status)}</Badge>
             </div>
             <ul className="mt-2 space-y-1 text-[var(--muted)]">
               {iv.answers.map((a) => (

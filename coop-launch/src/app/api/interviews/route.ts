@@ -5,6 +5,7 @@ import { canManageProgramme } from "@/server/auth/rbac";
 import { prisma } from "@/lib/prisma";
 import { writeAudit } from "@/server/audit";
 import { DomainError } from "@/server/programme/task-service";
+import { statusForLoggedInterview } from "@/server/programme/interview-status";
 
 const schema = z.object({
   organisationId: z.string().min(1),
@@ -12,6 +13,7 @@ const schema = z.object({
   notes: z.string().optional(),
   problemText: z.string().min(1),
   problemTag: z.string().min(1),
+  status: z.enum(["DRAFT", "COMPLETED"]).optional(),
 });
 
 export async function POST(request: Request) {
@@ -60,6 +62,7 @@ export async function POST(request: Request) {
         personId: body.personId || null,
         interviewerId: user.id,
         notes: body.notes?.trim() || "",
+        status: statusForLoggedInterview(body.status),
       },
     });
 
