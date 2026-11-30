@@ -382,6 +382,7 @@ async function main() {
         personId: personA.id,
         interviewerId: nesli.id,
         notes: "Fictional discovery interview",
+        status: "COMPLETED",
       },
     });
     const qText = template.questions.find((q) => q.kind === "TEXT")!;
