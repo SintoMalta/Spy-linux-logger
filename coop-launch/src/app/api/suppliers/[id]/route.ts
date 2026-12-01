@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withMutation } from "@/server/http";
 import { canManageProgramme } from "@/server/auth/rbac";
 import { AuthError } from "@/server/auth/session";
+import { supplierDiscussionData } from "@/server/economic/supplier-discussion";
 
 const schema = z.object({
   name: z.string().optional(),
@@ -32,7 +33,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     const body = schema.parse(await request.json());
     if (body.discussion) {
       await prisma.supplierDiscussion.create({
-        data: { supplierId: id, userId: user.id, summary: body.discussion },
+        data: supplierDiscussionData(id, user.id, body.discussion),
       });
     }
     if (body.offer) {
