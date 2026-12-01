@@ -133,6 +133,7 @@ model User {
   meetingAttendees      MeetingAttendee[]
   coordinatorNotes      CoordinatorNote[]
   appIssueReports       AppIssueReport[]
+  supplierDiscussions   SupplierDiscussion[]
 }
 
 model CoordinatorNote {
@@ -505,7 +506,19 @@ model Supplier {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  offers SupplierOffer[]
+  offers       SupplierOffer[]
+  discussions SupplierDiscussion[]
+}
+
+model SupplierDiscussion {
+  id         String   @id @default(cuid())
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  summary    String
+  occurredAt DateTime @default(now())
+  createdAt  DateTime @default(now())
 }
 
 model SupplierOffer {
