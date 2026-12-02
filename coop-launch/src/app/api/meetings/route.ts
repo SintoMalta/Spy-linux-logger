@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withMutation, withSessionJson } from "@/server/http";
 import { canManageProgramme } from "@/server/auth/rbac";
 import { AuthError } from "@/server/auth/session";
+import { meetingCreateData } from "@/server/governance/meeting";
 
 const schema = z.object({
   title: z.string().min(1),
@@ -31,11 +32,13 @@ export async function POST(request: Request) {
     const body = schema.parse(await request.json());
     return prisma.meeting.create({
       data: {
-        title: body.title,
-        scheduledAt: new Date(body.scheduledAt),
-        location: body.location,
-        notes: body.notes ?? "",
-        actions: body.actions ?? "",
+        ...meetingCreateData({
+          title: body.title,
+          scheduledAt: new Date(body.scheduledAt),
+          location: body.location,
+          notes: body.notes,
+          actions: body.actions,
+        }),
         attendees: {
           create: [
             ...(body.attendeeUserIds ?? []).map((userId) => ({ userId })),
