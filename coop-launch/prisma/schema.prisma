@@ -569,6 +569,8 @@ model Meeting {
   scheduledAt DateTime
   location    String?
   notes       String    @default("")
+  /** Follow-ups agreed in the meeting. The create route always writes this. */
+  actions     String    @default("")
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
