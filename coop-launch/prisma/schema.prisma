@@ -558,6 +558,10 @@ model AdviceItem {
   status     AdviceStatus @default(OPEN)
   adviserId  String?
   adviser    User?        @relation(fields: [adviserId], references: [id])
+  /** Adviser reply. The advice update route writes this. */
+  responseNotes String    @default("")
+  /** When to come back to this item. Cleared when the update sends null. */
+  followUpDate  DateTime?
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
   deletedAt  DateTime?
