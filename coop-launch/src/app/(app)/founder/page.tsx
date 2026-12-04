@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { FounderActionButtons } from "@/components/founder-action-buttons";
 import { Badge } from "@/components/ui/badge";
 import { plainFounderActionStatus, plainStageStatus } from "@/lib/plain-labels";
+import { plainFounderActionKind } from "@/lib/founder-action-kind";
 
 export default async function FounderDashboard() {
   const user = await getCurrentUser();
@@ -57,6 +58,7 @@ export default async function FounderDashboard() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold">{a.title}</h2>
+                <p className="mt-1 text-xs text-[var(--muted)]">{plainFounderActionKind(a.kind)}</p>
                 <p className="mt-1 text-sm text-[var(--muted)]">{a.detail}</p>
                 {a.comment ? (
                   <p className="mt-2 text-sm">Last comment: {a.comment}</p>

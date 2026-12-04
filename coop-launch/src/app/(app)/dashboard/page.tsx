@@ -9,6 +9,7 @@ import { PlanItemToggle } from "@/components/plan-item-toggle";
 import { FounderActionCreate } from "@/components/founder-action-create";
 import { ensureTodayPlan } from "@/server/programme/daily-plan";
 import { plainTaskStatus } from "@/lib/plain-labels";
+import { plainFounderActionKind } from "@/lib/founder-action-kind";
 import { DutyWorkspaceMap } from "@/components/duty-workspace-map";
 
 export default async function CoordinatorDashboard() {
@@ -191,7 +192,9 @@ export default async function CoordinatorDashboard() {
             {openActions.map((a) => (
               <li key={a.id} className="text-sm">
                 <div className="font-medium">{a.title}</div>
-                <div className="text-[var(--muted)]">For: {a.assignee.name}</div>
+                <div className="text-[var(--muted)]">
+                  {plainFounderActionKind(a.kind)} · For: {a.assignee.name}
+                </div>
               </li>
             ))}
             {openActions.length === 0 ? (

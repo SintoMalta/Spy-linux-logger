@@ -5,10 +5,13 @@ import { canManageProgramme } from "@/server/auth/rbac";
 import { prisma } from "@/lib/prisma";
 import { writeAudit } from "@/server/audit";
 import { DomainError } from "@/server/programme/task-service";
+import { FOUNDER_ACTION_KINDS } from "@/lib/founder-action-kind";
+import { founderActionCreateData } from "@/server/programme/founder-actions";
 
 const schema = z.object({
   title: z.string().min(1),
   detail: z.string().optional(),
+  kind: z.enum(FOUNDER_ACTION_KINDS).optional(),
   assigneeId: z.string().min(1),
 });
 
@@ -30,20 +33,20 @@ export async function POST(request: Request) {
     if (!assignee) throw new DomainError("NOT_FOUND", "Assignee not found");
 
     const item = await prisma.founderActionRequest.create({
-      data: {
-        title: body.title.trim(),
-        detail: body.detail?.trim() || "",
+      data: founderActionCreateData({
+        title: body.title,
+        detail: body.detail,
+        kind: body.kind,
         assigneeId: assignee.id,
         createdById: user.id,
-        status: "OPEN",
-      },
+      }),
     });
     await writeAudit({
       actorId: user.id,
       action: "FOUNDER_ACTION_CREATED",
       entityType: "FounderActionRequest",
       entityId: item.id,
-      after: { title: item.title, assigneeId: item.assigneeId },
+      after: { title: item.title, assigneeId: item.assigneeId, kind: item.kind },
     });
     return NextResponse.json({ ok: true, item });
   } catch (err) {

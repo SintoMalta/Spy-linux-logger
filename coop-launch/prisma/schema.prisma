@@ -62,6 +62,17 @@ enum FounderActionStatus {
   CANCELLED
 }
 
+enum FounderActionKind {
+  INTRODUCTION
+  CONTACT
+  ANSWER
+  REVIEW_CANDIDATE
+  REVIEW_FINDING
+  ATTEND
+  APPROVE
+  OTHER
+}
+
 enum AdviceStatus {
   OPEN
   IN_PROGRESS
@@ -661,6 +672,7 @@ model FounderActionRequest {
   id           String              @id @default(cuid())
   title        String
   detail       String              @default("")
+  kind         FounderActionKind   @default(OTHER)
   assigneeId   String
   assignee     User                @relation("ActionAssignee", fields: [assigneeId], references: [id])
   createdById  String

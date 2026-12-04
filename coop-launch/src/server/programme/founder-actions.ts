@@ -4,6 +4,36 @@ import { canAccessFounderDashboard } from "@/server/auth/rbac";
 import { writeAudit } from "@/server/audit";
 import type { FounderActionType } from "@prisma/client";
 import { DomainError } from "@/server/programme/task-service";
+import {
+  isFounderActionKind,
+  type FounderActionKindName,
+} from "@/lib/founder-action-kind";
+
+export function parseFounderActionKind(kind: string | undefined): FounderActionKindName {
+  if (kind === undefined || kind === "") return "OTHER";
+  if (!isFounderActionKind(kind)) {
+    throw new DomainError("VALIDATION", "Ask type is not recognised");
+  }
+  return kind;
+}
+
+/** Fields written when a coordinator creates a founder ask. */
+export function founderActionCreateData(input: {
+  title: string;
+  detail?: string;
+  kind?: string;
+  assigneeId: string;
+  createdById: string;
+}) {
+  return {
+    title: input.title.trim(),
+    detail: input.detail?.trim() || "",
+    kind: parseFounderActionKind(input.kind),
+    assigneeId: input.assigneeId,
+    createdById: input.createdById,
+    status: "OPEN" as const,
+  };
+}
 
 export async function respondToFounderAction(
   user: SessionUser,
